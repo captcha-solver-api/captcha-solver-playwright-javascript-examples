@@ -61,6 +61,11 @@ function run(file, fixture) {
     { cwd: root, env, encoding: 'utf8', timeout: 20000, maxBuffer: 4 * 1024 * 1024 }
   );
   assert.ifError(result.error);
+  assert.equal(
+    result.status,
+    fixture.expectedStatus ?? 0,
+    'Unexpected example exit status: ' + result.stderr
+  );
   assert(existsSync(traceFile), 'Test preload did not produce a fresh trace');
   return { ...result, trace: JSON.parse(readFileSync(traceFile, 'utf8')) };
 }
@@ -110,6 +115,7 @@ for (const variant of ['custom', 'delayed']) {
 for (const [label, changes, error, calls] of [
   ['changed configuration', { missingKey: true }, /configuration could not be extracted/, 0],
   ['loaded widget', { loaded: true }, /SDK was not blocked/, 0],
+  ['missing form', { noForm: true }, /demo form is missing/, 0],
   ['API failure', { failure: 'api' }, /ERROR_CAPTCHA_UNSOLVABLE/, 1],
   ['polling failure', { failure: 'poll' }, /ERROR_CAPTCHA_UNSOLVABLE/, 2],
   ['empty token', { solution: { token: '' } }, /empty Friendly Captcha token/, 3],
@@ -241,4 +247,32 @@ test('Kaleidoscope retains the SDK capture and its matching rotation steps', () 
     result.trace.requests[0].payload.task.task,
     '[7,15,14,0,11,6,6,0,11,15,6,10,1,14,3,12,9,0,15,1,5,1,8,11,12,11,0,12,1,10,1,4,14,6,10,6,10,8,3,0,5,9,7,8,0,3,8,0,9,12,12,11,3,0,8,10]'
   );
+});
+
+test('standalone harness rejects a failed process after it printed a correct result', () => {
+  assert.throws(
+    () => run('balance.js', { solution: 12.34, exitCode: 1 }),
+    /Unexpected example exit status/
+  );
+});
+
+test('Friendly v2 rejects a missing target before starting Chromium or a task', () => {
+  const result = run('friendly-captcha-v2.js', {
+    ...friendly,
+    env: { FRIENDLY_CAPTCHA_V2_TARGET_URL: '' },
+    expectedStatus: 1
+  });
+  assert.match(result.stderr, /Set FRIENDLY_CAPTCHA_V2_TARGET_URL/);
+  assert.deepEqual(result.trace.requests, []);
+  assert.equal(result.trace.closed, false);
+});
+
+test('standalone transport closes Chromium even if capturing the final page fails', () => {
+  const result = run('friendly-captcha-v2.js', {
+    ...friendly,
+    snapshotFailure: true,
+    expectedStatus: 1
+  });
+  assert.match(result.stderr, /Synthetic snapshot failure/);
+  assert.equal(result.trace.closed, true);
 });

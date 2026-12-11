@@ -151,6 +151,7 @@ The existing browser regression tests exercise the utilities in `test/`. Additio
 tests execute the actual Friendly Captcha, image, coordinate, Yandex Image, Kaleidoscope and balance
 scripts with the installed SDK, synthetic credentials and intercepted browser/API traffic.
 They cover task payloads, SDK polling, form delivery, hidden mounts, delayed SDK loading and errors.
+The harness checks process exit status and closes Chromium even if capturing the final page fails.
 A catalog check requires every current SDK proxyless/image task class to have an example and checks
 npm commands, README links and environment settings. Confirming a live example requires a separate
 authorized run; local checks never load the owner's `.env` or send paid tasks.

@@ -16,6 +16,10 @@ const trace = {
   closed: false
 };
 process.on('exit', () => writeFileSync(process.env.EXAMPLE_TRACE, JSON.stringify(trace)));
+if (fixture.exitCode)
+  process.on('beforeExit', () => {
+    process.exitCode = fixture.exitCode;
+  });
 const log = console.log;
 const error = console.error;
 console.log = (...args) => {
@@ -101,14 +105,23 @@ chromium.launch = async (options) => {
   };
   const close = browser.close.bind(browser);
   browser.close = async () => {
-    trace.form = await page.evaluate(() => ({
-      values: [...new FormData(document.querySelector('form')).values()],
-      events: window.receivedEvents,
-      widgetLoaded: Boolean(window.frcWidget),
-      simulationStarted: window.simulationStarted
-    }));
-    await close();
-    trace.closed = true;
+    try {
+      if (fixture.snapshotFailure) throw new Error('Synthetic snapshot failure');
+      if (page && !page.isClosed()) {
+        trace.form = await page.evaluate(() => {
+          const form = document.querySelector('form');
+          return {
+            values: form ? [...new FormData(form).values()] : [],
+            events: window.receivedEvents,
+            widgetLoaded: Boolean(window.frcWidget),
+            simulationStarted: window.simulationStarted
+          };
+        });
+      }
+    } finally {
+      await close();
+      trace.closed = true;
+    }
   };
   return browser;
 };
@@ -120,7 +133,9 @@ function html() {
     fixture.custom || fixture.disabled
       ? `<input type="hidden" name="${name}" ${fixture.disabled ? 'disabled' : ''}>`
       : '';
-  return `<form>${field}<div hidden><div id="frcMount" data-form-field-name="${name}"></div></div></form>
+  const mount = `<div hidden><div id="frcMount" data-form-field-name="${name}"></div></div>`;
+  const form = fixture.noForm ? mount : `<form>${field}${mount}</form>`;
+  return `${form}
     <script>
       window.receivedEvents = []; window.simulationStarted = false;
       window.setCaptchaMode = () => { window.simulationStarted = true; };
