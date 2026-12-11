@@ -16,11 +16,13 @@
     "tencent-captcha",
     "image-to-text",
     "javascript",
-    "examples"
+    "examples",
+    "friendly-captcha",
+    "yandex-kaleidoscope"
   ],
   "scripts": {
     "start": "node --env-file=.env index.js",
-    "turnstile-challenge": "node --env-file=.env index.js",
+    "turnstile-challenge": "node --env-file=.env examples/turnstile-challenge.js",
     "turnstile": "node --env-file=.env examples/turnstile.js",
     "recaptcha-v2": "node --env-file=.env examples/recaptcha-v2.js",
     "recaptcha-v2-enterprise": "node --env-file=.env examples/recaptcha-v2-enterprise.js",
@@ -33,17 +35,20 @@
     "image-to-text": "node --env-file=.env examples/image-to-text.js",
     "coordinates": "node --env-file=.env examples/coordinates.js",
     "balance": "node --env-file=.env examples/balance.js",
-    "test": "npm run test:unit && npm run test:syntax && npm run test:browser",
+    "test": "npm run test:unit && npm run test:syntax && npm run test:browser && npm run test:examples",
     "test:unit": "node test/run.js",
     "test:browser": "node test/verification.js",
     "test:syntax": "node scripts/check-syntax.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run test && npm run lint && npm run format:check"
+    "check": "npm run test && npm run lint && npm run format:check",
+    "friendly-v2": "node --env-file=.env examples/friendly-captcha-v2.js",
+    "yandex-kaleidoscope": "node --env-file=.env examples/yandex-smartcaptcha-kaleidoscope.js",
+    "test:examples": "node --test test/standalone.test.js"
   },
   "dependencies": {
-    "@captcha-solver-api/javascript-sdk": "^1.1.0",
+    "@captcha-solver-api/javascript-sdk": "^2.1.0",
     "playwright": "^1.56.1"
   },
   "engines": {

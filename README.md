@@ -44,6 +44,8 @@ npm run turnstile
 npm run turnstile-challenge
 npm run yandex
 npm run yandex-image
+npm run yandex-kaleidoscope
+npm run friendly-v2
 npm run tencent
 npm run geetest-v3
 npm run geetest-v4
@@ -67,21 +69,23 @@ exit code, so do not use the process exit code alone to determine whether solvin
 
 ## Examples
 
-| Example                                                         | Target source      | Page acceptance |
-| --------------------------------------------------------------- | ------------------ | --------------- |
-| [reCAPTCHA v2](examples/recaptcha-v2.js)                        | `.env`             | Verified        |
-| [reCAPTCHA v2 Enterprise](examples/recaptcha-v2-enterprise.js)  | `.env`             | Verified        |
-| [reCAPTCHA v3](examples/recaptcha-v3.js)                        | `.env`             | Verified        |
-| [Turnstile](examples/turnstile.js)                              | `.env`             | Verified        |
-| [Turnstile Challenge](examples/turnstile-challenge.js)          | `.env`             | Verified        |
-| [Yandex SmartCaptcha](examples/yandex-smartcaptcha.js)          | `.env`             | Verified        |
-| [Tencent CAPTCHA](examples/tencent.js)                          | `.env`             | Callback only   |
-| [GeeTest v3](examples/geetest-v3.js)                            | `.env`             | Verified        |
-| [GeeTest v4](examples/geetest-v4.js)                            | `.env`             | Verified        |
-| [Image to text](examples/image-to-text.js)                      | Local sample image | Not applicable  |
-| [Coordinates](examples/coordinates.js)                          | Local sample image | Not applicable  |
-| [Yandex image challenge](examples/yandex-smartcaptcha-image.js) | Local sample image | Not applicable  |
-| [Balance](examples/balance.js)                                  | Solver API         | Not applicable  |
+| Example                                                             | Target source      | Page acceptance    |
+| ------------------------------------------------------------------- | ------------------ | ------------------ |
+| [reCAPTCHA v2](examples/recaptcha-v2.js)                            | `.env`             | Verified           |
+| [reCAPTCHA v2 Enterprise](examples/recaptcha-v2-enterprise.js)      | `.env`             | Verified           |
+| [reCAPTCHA v3](examples/recaptcha-v3.js)                            | `.env`             | Verified           |
+| [Turnstile](examples/turnstile.js)                                  | `.env`             | Verified           |
+| [Turnstile Challenge](examples/turnstile-challenge.js)              | `.env`             | Verified           |
+| [Yandex SmartCaptcha](examples/yandex-smartcaptcha.js)              | `.env`             | Verified           |
+| [Friendly Captcha v2](examples/friendly-captcha-v2.js)              | `.env`             | Form delivery only |
+| [Tencent CAPTCHA](examples/tencent.js)                              | `.env`             | Callback only      |
+| [GeeTest v3](examples/geetest-v3.js)                                | `.env`             | Verified           |
+| [GeeTest v4](examples/geetest-v4.js)                                | `.env`             | Verified           |
+| [Image to text](examples/image-to-text.js)                          | Local sample image | Not applicable     |
+| [Coordinates](examples/coordinates.js)                              | Local sample image | Not applicable     |
+| [Yandex image challenge](examples/yandex-smartcaptcha-image.js)     | Local sample image | Not applicable     |
+| [Yandex Kaleidoscope](examples/yandex-smartcaptcha-kaleidoscope.js) | Local sample image | Not applicable     |
+| [Balance](examples/balance.js)                                      | Solver API         | Not applicable     |
 
 > [!IMPORTANT]
 > A returned solution is not proof that a page accepted it. Examples marked “Verified” also submit
@@ -94,7 +98,7 @@ Browser target URLs are configured in the local `.env` file. The available names
 `.env.example`, including
 `RECAPTCHA_V2_TARGET_URL`, `RECAPTCHA_V3_TARGET_URL`, `RECAPTCHA_ENTERPRISE_TARGET_URL`,
 `TURNSTILE_TARGET_URL`, `TURNSTILE_CHALLENGE_TARGET_URL`, `GEETEST_V3_TARGET_URL`,
-`GEETEST_V4_TARGET_URL`, `YANDEX_TARGET_URL`, and `TENCENT_TARGET_URL`.
+`GEETEST_V4_TARGET_URL`, `YANDEX_TARGET_URL`, `FRIENDLY_CAPTCHA_V2_TARGET_URL`, and `TENCENT_TARGET_URL`.
 
 Before running an example, set its variable to a public demo or a page you own or are explicitly
 authorized to test. This changes the target without editing source code.
@@ -114,6 +118,34 @@ CAPTCHA demos. Replace them with your target page URL before running. For Tencen
 
 Do not automate CAPTCHA solving on third-party websites without permission. When adapting an example, verify that its selectors and parameter extraction still match your target page.
 
+All current proxyless and image task classes from JavaScript SDK 2.1.0 are represented.
+Yandex Image uses `Tasks.YandexSmartCaptchaImageTask` (`SmartCaptchaTask` with `image` and
+`imgInstructions`), while Kaleidoscope uses `Tasks.YandexSmartCaptchaKaleidoscopeTask` with a
+matching image and rotation-step string (`PazlCaptchaTask`). It returns a click-count string, not coordinates.
+Set `YANDEX_KALEIDOSCOPE_IMAGE` and `YANDEX_KALEIDOSCOPE_STEPS` together when changing challenges.
+The Kaleidoscope sample and its steps are copied unchanged from SDK 2.1.0.
+
+> [!IMPORTANT]
+> The bundled Yandex instruction image is 480x80 and the Kaleidoscope image is 592x356. The
+> [API reference](https://captcha-solver.com/en/docs/methods#yandex-smartcaptcha-image) lists
+> 480x180 and 320x180 respectively; the main image already matches 320x180. These reference
+> assets have not been verified through a live solver request. Local tests check request fields
+> and exact bytes, not whether the service accepts these captures. For a live integration, use
+> fresh original images with matching instructions/steps. Do not resize or crop these files to
+> imitate the documented sizes.
+
+Friendly Captcha supports **v2 without a customer proxy**. Its official demo URL is in
+`FRIENDLY_CAPTCHA_V2_TARGET_URL`. The example blocks the widget SDK before navigation, extracts
+the site key from the page's inline `createWidget` configuration and writes the returned token
+to `frc-captcha-response` (or its configured `data-form-field-name`). The demo mount is hidden,
+so the example waits for attachment rather than visibility.
+
+The official demo cancels form submission and has no server-side token verification. The example
+checks inclusion in `FormData`; it does not trigger or rely on simulated success. This boundary is
+explained in the code and output. On your own page, adapt callbacks/submission and check the
+[Friendly Captcha siteverify result](https://developer.friendlycaptcha.com/docs/v2/getting-started/verify)
+using the website owner's Friendly Captcha API key.
+
 Image and coordinate examples use sample files from `assets/`.
 
 ## Quality checks
@@ -122,9 +154,14 @@ Install Chromium with `npx playwright install chromium` before running the check
 The browser regression tests intercept every request and use simulated pages and responses;
 they do not visit external demo sites or create paid solver tasks.
 
-These regression tests exercise the utilities in `test/`. They do not run the standalone examples
-end to end. Syntax, lint, and formatting checks cover the example source files; confirming a live
-example requires a separate authorized run.
+The existing browser regression tests exercise the utilities in `test/`. Additional standalone
+tests execute the actual Friendly Captcha, image, coordinate, Yandex Image, Kaleidoscope and balance
+scripts with the installed SDK, synthetic credentials and intercepted browser/API traffic.
+They cover task payloads, SDK polling, form delivery, hidden mounts, delayed SDK loading and errors.
+The harness checks process exit status and closes Chromium even if capturing the final page fails.
+A catalog check requires every current SDK proxyless/image task class to have an example and checks
+npm commands, README links and environment settings. Confirming a live example requires a separate
+authorized run; local checks never load the owner's `.env` or send paid tasks.
 
 ```powershell
 npm test
