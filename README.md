@@ -123,9 +123,16 @@ Yandex Image uses `Tasks.YandexSmartCaptchaImageTask` (`SmartCaptchaTask` with `
 `imgInstructions`), while Kaleidoscope uses `Tasks.YandexSmartCaptchaKaleidoscopeTask` with a
 matching image and rotation-step string (`PazlCaptchaTask`). It returns a click-count string, not coordinates.
 Set `YANDEX_KALEIDOSCOPE_IMAGE` and `YANDEX_KALEIDOSCOPE_STEPS` together when changing challenges.
-The Kaleidoscope sample and its steps are copied unchanged from SDK 2.1.0; acceptance by a live
-target is not established by the local tests. Captured Yandex samples retain their original sizes
-(320x180 main image, 480x80 instructions and 592x356 Kaleidoscope); use fresh matched captures for your integration.
+The Kaleidoscope sample and its steps are copied unchanged from SDK 2.1.0.
+
+> [!IMPORTANT]
+> The bundled Yandex instruction image is 480x80 and the Kaleidoscope image is 592x356. The
+> [API reference](https://captcha-solver.com/en/docs/methods#yandex-smartcaptcha-image) lists
+> 480x180 and 320x180 respectively; the main image already matches 320x180. These reference
+> assets have not been verified through a live solver request. Local tests check request fields
+> and exact bytes, not whether the service accepts these captures. For a live integration, use
+> fresh original images with matching instructions/steps. Do not resize or crop these files to
+> imitate the documented sizes.
 
 Friendly Captcha supports **v2 without a customer proxy**. Its official demo URL is in
 `FRIENDLY_CAPTCHA_V2_TARGET_URL`. The example blocks the widget SDK before navigation, extracts

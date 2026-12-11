@@ -20,6 +20,8 @@ const client = new CaptchaClient({
 });
 
 // STEP-02: Read the challenge and instruction images, then create the dedicated Yandex task.
+// Reference instructions are 480x80; the API guide lists 480x180 (main image: 320x180).
+// Use fresh paired original captures for live solving; do not resize these reference files.
 const task = new Tasks.YandexSmartCaptchaImageTask({
   image: readFileSync(new URL('../assets/yandex-smartcaptcha-main.png', import.meta.url)).toString(
     'base64'

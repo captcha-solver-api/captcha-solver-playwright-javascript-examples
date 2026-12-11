@@ -20,6 +20,8 @@ const client = new CaptchaClient({
 });
 
 // STEP-02: Keep the image and steps from the same captured challenge together.
+// The SDK reference image is 592x356; the API guide lists a 320x180 source image.
+// Use a fresh original capture with its matching steps for live solving; do not resize it.
 const image =
   process.env.YANDEX_KALEIDOSCOPE_IMAGE ||
   new URL('../assets/yandex-smartcaptcha-kaleidoscope.jpg', import.meta.url);
